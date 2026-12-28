@@ -1,6 +1,8 @@
 import { CSSProperties, FormEvent, useState, useCallback, useEffect, useMemo, useRef } from 'react';
 import api, { extractResults } from '../../lib/api';
 import { isReadOnlyAdmin, useAuthStore } from '../../store/auth';
+import { DataEntrySourceLabel, EditInDataEntryLink } from './financial-entry/DataEntrySourceTag';
+import type { DataEntrySource } from './financial-entry/DataEntrySourceTag';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 type ExpenseRecordResponse = {
@@ -12,6 +14,7 @@ type ExpenseRecordResponse = {
   comments?: string;
   remarks?: string;
   notes?: string;
+  source?: DataEntrySource;
 };
 
 type AdditionIncomeRecordResponse = ExpenseRecordResponse;
@@ -1599,6 +1602,7 @@ const RecordsPanel = ({
                       <div>
                         <p style={{ fontFamily: C.fNunito, fontSize: 13, fontWeight: 700, color: C.ink, margin: 0, whiteSpace: 'nowrap' }}>{exp.category}</p>
                         <p style={{ fontFamily: C.fNunito, fontSize: 10, color: C.inkMuted, margin: 0 }}>{g?.title ?? '—'}</p>
+                        <DataEntrySourceLabel source={exp.source} />
                       </div>
                     </div>
                   </td>
@@ -1609,7 +1613,12 @@ const RecordsPanel = ({
                     {formatCurrency(exp.amount)}
                   </td>
                   <td style={{ padding: '11px 14px', borderBottom: `1px solid ${C.surfaceInset}`, whiteSpace: 'nowrap' }}>
-                    {!readOnly && (
+                    {!readOnly && exp.source && (
+                      <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+                        <EditInDataEntryLink source={exp.source} />
+                      </div>
+                    )}
+                    {!readOnly && !exp.source && (
                       <div style={{ display: 'flex', gap: 6, justifyContent: 'flex-end' }}>
                         <button
                           type="button"
@@ -1726,6 +1735,7 @@ const AdditionIncomeRecordsPanel = ({
                       <div>
                         <p style={{ fontFamily: C.fNunito, fontSize: 13, fontWeight: 700, color: C.ink, margin: 0, whiteSpace: 'nowrap' }}>{income.category}</p>
                         <p style={{ fontFamily: C.fNunito, fontSize: 10, color: C.inkMuted, margin: 0 }}>Additional income</p>
+                        <DataEntrySourceLabel source={income.source} />
                       </div>
                     </div>
                   </td>
@@ -1736,7 +1746,12 @@ const AdditionIncomeRecordsPanel = ({
                     {formatCurrency(income.amount)}
                   </td>
                   <td style={{ padding: '11px 14px', borderBottom: `1px solid ${C.surfaceInset}`, whiteSpace: 'nowrap' }}>
-                    {!readOnly && (
+                    {!readOnly && income.source && (
+                      <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+                        <EditInDataEntryLink source={income.source} />
+                      </div>
+                    )}
+                    {!readOnly && !income.source && (
                       <div style={{ display: 'flex', gap: 6, justifyContent: 'flex-end' }}>
                         <button
                           type="button"

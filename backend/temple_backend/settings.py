@@ -56,6 +56,7 @@ INSTALLED_APPS = [
     'accounts',
     'pooja',
     'payments',
+    'financial_entry',
 ]
 
 MIDDLEWARE = [

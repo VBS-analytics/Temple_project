@@ -133,6 +133,11 @@ const AppLayout = () => {
       show: canViewExpenseTracker(user),
     },
     {
+      to: "/admin/financial-data-entry",
+      label: "Financial Data Entry",
+      show: canViewExpenseTracker(user),
+    },
+    {
       to: "/admin/account-statement",
       label: "Account Statement",
       show: canViewPaymentStatement(user) && canViewExpenseTracker(user),

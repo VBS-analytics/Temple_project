@@ -14,6 +14,7 @@ import AdminMasterPage from "../pages/admin/AdminMasterPage";
 import AccountStatementPage from "../pages/admin/AccountStatementPage";
 import DonorDetailsPage from "../pages/admin/DonorDetailsPage";
 import ExpensesPage from "../pages/admin/ExpensesPage";
+import FinancialDataEntryPage from "../pages/admin/FinancialDataEntryPage";
 import InputUbhayamReport from "../pages/admin/InputUbhayamReport";
 import PoojaDetailsPage from "../pages/admin/PoojaDetailsPage";
 import PoojaPauseCancelPage from "../pages/admin/PoojaPauseCancelPage";
@@ -72,6 +73,20 @@ const ExpenseTrackerRoute = () => {
     return <Navigate to="/admin/master" replace />;
   }
   return <ExpensesPage />;
+};
+
+const FinancialDataEntryRoute = () => {
+  const user = useAuthStore((state) => state.user);
+  if (!user) {
+    return <Navigate to="/login" replace />;
+  }
+  if (!isAdmin(user.role)) {
+    return <Navigate to="/profile" replace />;
+  }
+  if (!canViewExpenseTracker(user)) {
+    return <Navigate to="/admin/master" replace />;
+  }
+  return <FinancialDataEntryPage />;
 };
 
 const AccountStatementRoute = () => {
@@ -161,6 +176,7 @@ const App = () => (
         />
         <Route path="/reports" element={<ReportPage />} />
         <Route path="/admin/expenses" element={<ExpenseTrackerRoute />} />
+        <Route path="/admin/financial-data-entry" element={<FinancialDataEntryRoute />} />
         <Route path="/admin/account-statement" element={<AccountStatementRoute />} />
         <Route path="/admin/donor-pooja-details" element={<DonorPoojaDetails />} />
         <Route path="/admin/donor-pooja-registrations" element={<DonorPoojaDetails />} />

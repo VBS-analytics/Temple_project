@@ -29,6 +29,7 @@ import api from '../../lib/api';
 import { useCurrentBalance } from '../../hooks/useCurrentBalance';
 import { useCartStore, type CartItem } from '../../store/cart';
 import { useAuthStore } from '../../store/auth';
+import { PaymentLockedCard, usePaymentPageLocked } from '../admin/financial-entry/paymentLock';
 import { usePaymentStore } from '../../store/payments';
 import { useCombineAccessStore } from '../../store/combineAccess';
 import { launchUpiLink } from '../../utils/upiLink';
@@ -136,6 +137,7 @@ const getEntryIdRank = (entry: Pick<ApiPassbookEntry, 'id'>) => {
 // --- Component ---
 const CombinePaymentPage: React.FC = () => {
   const user = useAuthStore((state) => state.user);
+  const paymentLocked = usePaymentPageLocked();
   const cartKey = user ? String(user.id) : 'guest';
   const navigate = useNavigate();
   const cartItems = useCartStore((state) => state.itemsByUser[cartKey] ?? []);
@@ -203,6 +205,7 @@ const CombinePaymentPage: React.FC = () => {
   const parentScopeDisabled = !canPayParents || parentDonors.length === 0;
 
   const paymentBlocked =
+    paymentLocked ||
     processingPayment ||
     !dueReady ||
     (paymentScope === 'parents' && !canPayParents);
@@ -864,6 +867,12 @@ const CombinePaymentPage: React.FC = () => {
               )}
 
               {/* Payment Form */}
+              {paymentLocked ? (
+                <PaymentLockedCard
+                  compact
+                  dueAmount={dueReady ? `₹ ${formatCurrency(statementClosingDue)}` : null}
+                />
+              ) : (
               <div className="space-y-3">
                 <div>
                   <label htmlFor="transaction-ref" className="text-xs font-semibold uppercase tracking-wide text-slate-600 block mb-1">
@@ -961,6 +970,7 @@ const CombinePaymentPage: React.FC = () => {
                   <p className="text-xs text-red-600 text-center">{submissionError}</p>
                 )}
               </div>
+              )}
             </div>
           </div>
         </div>

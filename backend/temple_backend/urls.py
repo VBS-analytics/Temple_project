@@ -17,6 +17,7 @@ urlpatterns = [
     path('api/auth/', include('accounts.urls')),
     path('api/pooja/', include('pooja.urls')),
     path('api/payments/', include('payments.urls')),
+    path('api/financial-entry/', include('financial_entry.urls')),
     path('api/reports/database-download/', download_database_backup, name='database-download'),
     path(
         'api/reports/ubhayam-master-report-download/',

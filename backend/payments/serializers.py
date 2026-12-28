@@ -181,8 +181,25 @@ class DonationSerializer(serializers.ModelSerializer):
         read_only_fields = ("id",)
 
 
+def _data_entry_source(obj):
+    """Financial Data Entry row that created this record, if any (read-only info)."""
+    entries = getattr(obj, "financial_data_entries", None)
+    if entries is None:
+        return None
+    entry = next(iter(entries.all()), None)
+    if entry is None:
+        return None
+    return {
+        "type": "data_entry",
+        "entry_id": entry.id,
+        "month": entry.statement_month.strftime("%m-%Y") if entry.statement_month else "",
+        "s_no": entry.s_no,
+    }
+
+
 class ExpenseRecordSerializer(serializers.ModelSerializer):
     created_by_name = serializers.CharField(source="created_by.name", read_only=True)
+    source = serializers.SerializerMethodField()
 
     class Meta:
         model = ExpenseRecord
@@ -199,12 +216,17 @@ class ExpenseRecordSerializer(serializers.ModelSerializer):
             "created_by_name",
             "created_at",
             "updated_at",
+            "source",
         )
-        read_only_fields = ("id", "created_by", "created_by_name", "created_at", "updated_at")
+        read_only_fields = ("id", "created_by", "created_by_name", "created_at", "updated_at", "source")
+
+    def get_source(self, obj):
+        return _data_entry_source(obj)
 
 
 class AdditionIncomeRecordSerializer(serializers.ModelSerializer):
     created_by_name = serializers.CharField(source="created_by.name", read_only=True)
+    source = serializers.SerializerMethodField()
 
     class Meta:
         model = AdditionIncomeRecord
@@ -221,8 +243,12 @@ class AdditionIncomeRecordSerializer(serializers.ModelSerializer):
             "created_by_name",
             "created_at",
             "updated_at",
+            "source",
         )
-        read_only_fields = ("id", "created_by", "created_by_name", "created_at", "updated_at")
+        read_only_fields = ("id", "created_by", "created_by_name", "created_at", "updated_at", "source")
+
+    def get_source(self, obj):
+        return _data_entry_source(obj)
 
 
 class ExpenseCategorySerializer(serializers.ModelSerializer):

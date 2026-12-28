@@ -5,6 +5,7 @@ import { rasiOptions, tamilStarOptions } from '../../data/familyAttributes';
 import api from '../../lib/api';
 import { useMasterDataStore } from '../../store/masterData';
 import { isReadOnlyAdmin, useAuthStore } from '../../store/auth';
+import PaymentLockToggle from './financial-entry/PaymentLockToggle';
 
 interface DonorProfile {
   donor_id?: string | null;
@@ -361,6 +362,21 @@ const DonorDetailsPage = () => {
   const [paymentDeleteSavingIds, setPaymentDeleteSavingIds] = useState<Set<number>>(() => new Set());
   const [paymentDeleteErrors, setPaymentDeleteErrors] = useState<Record<number, string>>({});
   const readOnlyAdmin = isReadOnlyAdmin(authUser);
+  const [paymentLocks, setPaymentLocks] = useState<Record<number, boolean>>({});
+  useEffect(() => {
+    api
+      .get<{ locks?: Record<string, boolean> }>('financial-entry/payment-lock/')
+      .then((response) => {
+        const next: Record<number, boolean> = {};
+        Object.entries(response.data?.locks ?? {}).forEach(([id, value]) => {
+          next[Number(id)] = Boolean(value);
+        });
+        setPaymentLocks(next);
+      })
+      .catch(() => undefined);
+  }, []);
+  const handlePaymentLockChanged = (donorId: number, locked: boolean) =>
+    setPaymentLocks((prev) => ({ ...prev, [donorId]: locked }));
   const gothraOptions = useMasterDataStore((state) => state.gothraOptions);
   const loadGothraOptions = useMasterDataStore((state) => state.loadGothraOptions);
 
@@ -1559,6 +1575,12 @@ const DonorDetailsPage = () => {
                                 <span className="text-[10px] font-medium text-slate-500">Saving...</span>
                               )}
                             </div>
+                            <PaymentLockToggle
+                              donorId={user.id}
+                              locked={Boolean(paymentLocks[user.id])}
+                              disabled={readOnlyAdmin}
+                              onChanged={handlePaymentLockChanged}
+                            />
                           </div>
                           {poojaAccessError && <span className="text-[11px] text-red-600">{poojaAccessError}</span>}
                           {paymentDeleteError && (

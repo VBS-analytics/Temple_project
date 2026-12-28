@@ -137,6 +137,10 @@ class DonorProfile(models.Model):
         default=False,
         help_text="Controls whether donor can delete payment records from payment statement.",
     )
+    payment_page_locked = models.BooleanField(
+        default=False,
+        help_text="When True the donor can't add payments; the office records them from the bank statement.",
+    )
     custom_number = models.IntegerField(blank=True, null=True)
     monthly_donation_amount = models.DecimalField(
         max_digits=12,

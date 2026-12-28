@@ -390,6 +390,12 @@ class PaymentRecordViewSet(viewsets.ModelViewSet):
         - Otherwise, default to the authenticated user.
         """
         user = self.request.user
+        if user.role != UserRole.ADMIN and DonorProfile.objects.filter(
+            user=user, payment_page_locked=True
+        ).exists():
+            raise PermissionDenied(
+                "Payment entry is locked for your account. Please contact the temple office."
+            )
         target_donor = user
         target_is_parent = False
 
@@ -461,6 +467,16 @@ class DonationCreateView(APIView):
         return Response(serializer.data, status=status.HTTP_201_CREATED)
 
 
+DATA_ENTRY_RECORD_LOCKED_MESSAGE = (
+    "This entry comes from Financial Data Entry. Change it there (Financial Data Entry → Data Entry)."
+)
+
+
+def _refuse_if_from_data_entry(instance):
+    if instance.financial_data_entries.exists():
+        raise PermissionDenied(DATA_ENTRY_RECORD_LOCKED_MESSAGE)
+
+
 class ExpenseRecordViewSet(viewsets.ModelViewSet):
     serializer_class = ExpenseRecordSerializer
     permission_classes = (IsAdminRole,)
@@ -472,7 +488,11 @@ class ExpenseRecordViewSet(viewsets.ModelViewSet):
             raise PermissionDenied(EXPENSE_TRACKER_ACCESS_DENIED_MESSAGE)
 
     def get_queryset(self):
-        queryset = ExpenseRecord.objects.all().order_by("-transaction_date", "-id")
+        queryset = (
+            ExpenseRecord.objects.all()
+            .prefetch_related("financial_data_entries")
+            .order_by("-transaction_date", "-id")
+        )
 
         month_param = self.request.query_params.get("month")
         if month_param:
@@ -489,6 +509,14 @@ class ExpenseRecordViewSet(viewsets.ModelViewSet):
 
     def perform_create(self, serializer):
         serializer.save(created_by=self.request.user)
+
+    def perform_update(self, serializer):
+        _refuse_if_from_data_entry(serializer.instance)
+        super().perform_update(serializer)
+
+    def perform_destroy(self, instance):
+        _refuse_if_from_data_entry(instance)
+        super().perform_destroy(instance)
 
 
 class AdditionIncomeRecordViewSet(viewsets.ModelViewSet):
@@ -502,7 +530,11 @@ class AdditionIncomeRecordViewSet(viewsets.ModelViewSet):
             raise PermissionDenied(EXPENSE_TRACKER_ACCESS_DENIED_MESSAGE)
 
     def get_queryset(self):
-        queryset = AdditionIncomeRecord.objects.all().order_by("-transaction_date", "-id")
+        queryset = (
+            AdditionIncomeRecord.objects.all()
+            .prefetch_related("financial_data_entries")
+            .order_by("-transaction_date", "-id")
+        )
 
         month_param = self.request.query_params.get("month")
         if month_param:
@@ -519,6 +551,14 @@ class AdditionIncomeRecordViewSet(viewsets.ModelViewSet):
 
     def perform_create(self, serializer):
         serializer.save(created_by=self.request.user)
+
+    def perform_update(self, serializer):
+        _refuse_if_from_data_entry(serializer.instance)
+        super().perform_update(serializer)
+
+    def perform_destroy(self, instance):
+        _refuse_if_from_data_entry(instance)
+        super().perform_destroy(instance)
 
 
 class ExpenseCategoryViewSet(viewsets.ModelViewSet):
