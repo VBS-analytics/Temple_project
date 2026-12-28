@@ -44,6 +44,7 @@ import api, { extractResults } from '../../lib/api';
 import { useCartStore } from '../../store/cart';
 import { usePaymentStore } from '../../store/payments';
 import { useAuthStore } from '../../store/auth';
+import { PaymentLockedCard, usePaymentPageLocked } from '../admin/financial-entry/paymentLock';
 import { useCurrentBalance } from '../../hooks/useCurrentBalance';
 import { useCombineAccessStore } from '../../store/combineAccess';
 import { launchUpiLink } from '../../utils/upiLink';
@@ -320,6 +321,7 @@ const buildDonationErrorMessage = (error: unknown) => {
 
 const PaymentPage = () => {
   const user = useAuthStore((state) => state.user);
+  const paymentLocked = usePaymentPageLocked();
   const cartKey = user ? String(user.id) : 'guest';
   const navigate = useNavigate();
   const clearCartItems = useCartStore((state) => state.clear);
@@ -1150,6 +1152,11 @@ const PaymentPage = () => {
               )}
             </section>
 
+            {paymentLocked ? (
+              <PaymentLockedCard
+                dueAmount={latestPassbookLoading || latestPassbookError ? null : `₹ ${formatCurrency(totalDueAmount)}`}
+              />
+            ) : (
             <section className="rounded-xl border border-slate-200 bg-white p-4 sm:p-6">
               <h2 className="mb-3 flex items-center gap-2 text-xl font-bold text-slate-900">
                 <span className="inline-block h-6 w-1 rounded-full bg-indigo-600" aria-hidden="true" />
@@ -1262,6 +1269,7 @@ const PaymentPage = () => {
                 </button>
               </form>
             </section>
+            )}
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
